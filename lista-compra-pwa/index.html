@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#16a34a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mi Lista">
+  <meta name="description" content="Lista de la compra visual, offline y por supermercados">
+  <title>Mi Lista de la Compra</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        </span>
+        <div class="brand-text">
+          <h1>Mi Lista</h1>
+          <p class="brand-sub" id="brandSub">Compra fácil, sin olvidos</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="btnOpenSettings" aria-label="Ajustes" title="Ajustes">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="main">
+    <!-- VIEW: LISTA DE LA COMPRA -->
+    <section id="view-list" class="view active" aria-label="Lista de la compra">
+      <div class="view-header">
+        <div>
+          <h2 class="view-title">Lista de la compra</h2>
+          <p class="view-subtitle" id="listSummary">0 productos pendientes</p>
+        </div>
+        <button class="btn btn-ghost btn-small" id="btnClearCart" title="Devolver productos al catálogo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span>Limpiar carrito</span>
+        </button>
+      </div>
+
+      <div class="filters-block">
+        <div class="filter-row">
+          <label class="filter-label" for="listSupermarketFilter">Supermercado</label>
+          <div class="chip-scroll" id="listSupermarketChips">
+            <!-- chips injected by JS -->
+          </div>
+        </div>
+        <div class="filter-row filter-row-inline">
+          <div class="filter-group">
+            <label class="filter-label" for="listCategoryFilter">Categoría</label>
+            <select id="listCategoryFilter" class="select">
+              <option value="__all__">Todas las categorías</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="listGroupBy">Agrupar por</label>
+            <select id="listGroupBy" class="select">
+              <option value="category">Categoría</option>
+              <option value="supermarket">Supermercado</option>
+              <option value="none">Sin agrupar</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-row filter-row-inline filter-row-toggles">
+          <label class="toggle">
+            <input type="checkbox" id="listShowBought">
+            <span class="toggle-ui"></span>
+            <span class="toggle-label">Mostrar comprados</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="listContainer" class="list-container">
+        <!-- rendered by JS -->
+      </div>
+
+      <div id="listEmpty" class="empty-state" hidden>
+        <div class="empty-icon">🛒</div>
+        <h3>Tu lista está vacía</h3>
+        <p>Añade productos desde el catálogo tocando su tarjeta.</p>
+        <button class="btn btn-primary" id="btnGoCatalogFromEmpty">Ir al catálogo</button>
+      </div>
+    </section>
+
+    <!-- VIEW: CATÁLOGO / DESPENSA -->
+    <section id="view-catalog" class="view" aria-label="Catálogo de productos">
+      <div class="view-header">
+        <div>
+          <h2 class="view-title">Mi catálogo</h2>
+          <p class="view-subtitle" id="catalogSummary">0 productos guardados</p>
+        </div>
+        <button class="btn btn-primary" id="btnAddProduct">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nuevo</span>
+        </button>
+      </div>
+
+      <div class="filters-block">
+        <div class="search-wrap">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="catalogSearch" class="input search-input" placeholder="Buscar producto..." autocomplete="off" spellcheck="false">
+          <button class="search-clear" id="catalogSearchClear" aria-label="Limpiar búsqueda" hidden>×</button>
+        </div>
+        <div class="filter-row filter-row-inline">
+          <div class="filter-group">
+            <label class="filter-label" for="catalogSupermarketFilter">Supermercado</label>
+            <select id="catalogSupermarketFilter" class="select">
+              <option value="__all__">Todos</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="catalogCategoryFilter">Categoría</label>
+            <select id="catalogCategoryFilter" class="select">
+              <option value="__all__">Todas</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="catalogGrid" class="catalog-grid">
+        <!-- rendered by JS -->
+      </div>
+
+      <div id="catalogEmpty" class="empty-state" hidden>
+        <div class="empty-icon">📦</div>
+        <h3>No hay productos</h3>
+        <p>Crea tu primer producto con foto para tenerlo siempre a mano.</p>
+        <button class="btn btn-primary" id="btnAddProductFromEmpty">Crear producto</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-btn active" data-view="list" id="navList">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-13z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6L5 3H2"/></svg>
+      </span>
+      <span class="nav-label">Lista</span>
+      <span class="nav-badge" id="navListBadge" hidden>0</span>
+    </button>
+    <button class="nav-btn" data-view="catalog" id="navCatalog">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      </span>
+      <span class="nav-label">Catálogo</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: Product form -->
+  <div class="modal" id="productModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <div class="modal-backdrop" id="productModalBackdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="productModalTitle">Nuevo producto</h3>
+        <button class="icon-btn" id="btnCloseProductModal" aria-label="Cerrar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="productForm" class="modal-body" autocomplete="off">
+        <input type="hidden" id="productId">
+
+        <div class="form-group photo-group">
+          <label class="form-label">Foto del producto</label>
+          <div class="photo-picker">
+            <div class="photo-preview" id="photoPreview">
+              <div class="photo-placeholder" id="photoPlaceholder">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Sin foto</span>
+              </div>
+              <img id="photoPreviewImg" alt="Vista previa" hidden>
+              <button type="button" class="photo-remove" id="btnRemovePhoto" aria-label="Quitar foto" hidden>×</button>
+            </div>
+            <div class="photo-actions">
+              <label class="btn btn-secondary btn-small photo-action-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span>Cámara</span>
+                <input type="file" id="photoCamera" accept="image/*" capture="environment" hidden>
+              </label>
+              <label class="btn btn-secondary btn-small photo-action-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Galería</span>
+                <input type="file" id="photoGallery" accept="image/*" hidden>
+              </label>
+            </div>
+          </div>
+          <div class="photo-url-row">
+            <input type="url" id="photoUrl" class="input" placeholder="O pega una URL de imagen (https://...)">
+            <button type="button" class="btn btn-secondary btn-small" id="btnLoadPhotoUrl">Cargar</button>
+          </div>
+          <p class="form-hint">La imagen se comprimirá automáticamente (máx. 400×400) para ahorrar espacio.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="productName">Nombre <span class="req">*</span></label>
+          <input type="text" id="productName" class="input" placeholder="Ej. Leche entera" required maxlength="80">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="productSupermarket">Supermercado <span class="req">*</span></label>
+            <select id="productSupermarket" class="select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="productCategory">Categoría <span class="req">*</span></label>
+            <select id="productCategory" class="select" required></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="productQuantity">Cantidad / unidad habitual (opcional)</label>
+          <input type="text" id="productQuantity" class="input" placeholder="Ej. 1 L, 6 uds, 500 g" maxlength="40">
+        </div>
+
+        <p class="form-error" id="productFormError" role="alert" aria-live="polite"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger btn-ghost" id="btnDeleteProduct" hidden>Eliminar</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-secondary" id="btnCancelProduct">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveProduct">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings -->
+  <div class="modal" id="settingsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-backdrop" id="settingsModalBackdrop"></div>
+    <div class="modal-sheet modal-sheet-small">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">Ajustes</h3>
+        <button class="icon-btn" id="btnCloseSettings" aria-label="Cerrar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body settings-body">
+        <section class="settings-section">
+          <h4 class="settings-heading">Copia de seguridad</h4>
+          <p class="settings-text">Exporta todos tus productos (incluidas las fotos) a un archivo JSON para guardarlo o pasarlo a otro móvil. Importar sustituye los datos actuales.</p>
+          <div class="settings-actions">
+            <button class="btn btn-secondary" id="btnExport">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Exportar datos</span>
+            </button>
+            <label class="btn btn-secondary" id="btnImportLabel">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Importar datos</span>
+              <input type="file" id="importFile" accept="application/json,.json" hidden>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h4 class="settings-heading">Supermercados personalizados</h4>
+          <p class="settings-text">Añade o quita supermercados para adaptarlos a tu zona.</p>
+          <div class="custom-super-list" id="customSuperList"></div>
+          <div class="add-super-row">
+            <input type="text" id="newSupermarketName" class="input" placeholder="Nombre del supermercado" maxlength="40">
+            <input type="color" id="newSupermarketColor" class="color-input" value="#6b7280" title="Color">
+            <button class="btn btn-primary btn-small" id="btnAddSupermarket">Añadir</button>
+          </div>
+          <p class="form-hint">Los supermercados predefinidos no se pueden borrar, pero puedes añadir los tuyos.</p>
+        </section>
+
+        <section class="settings-section">
+          <h4 class="settings-heading">Sobre esta app</h4>
+          <p class="settings-text">PWA offline. Tus datos se guardan solo en este dispositivo (IndexedDB). Instálala desde el menú del navegador con "Añadir a pantalla de inicio".</p>
+          <p class="settings-version" id="appVersion">Versión 1.0.0</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm dialog -->
+  <div class="modal" id="confirmModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="confirmModalBackdrop"></div>
+    <div class="modal-sheet modal-sheet-small confirm-sheet">
+      <div class="modal-body confirm-body">
+        <div class="confirm-icon" id="confirmIcon">⚠️</div>
+        <h3 id="confirmTitle">Confirmar</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+          <button class="btn btn-secondary" id="confirmCancel">Cancelar</button>
+          <button class="btn btn-danger" id="confirmOk">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
